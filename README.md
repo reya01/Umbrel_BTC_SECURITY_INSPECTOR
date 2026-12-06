@@ -52,4 +52,4 @@ The app reads only. It cannot sign or broadcast.
 
 Full detail, including local Docker runs, is in [`pubkey-auditor/README.md`](pubkey-auditor/README.md).
 
-This is a proof of concept. We are not open to pull requests; see [CONTRIBUTING.md](CONTRIBUTING.md).
+This is a proof of concept. We are not open to pull requests; see [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
