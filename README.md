@@ -1,29 +1,21 @@
-# Pubkey Auditor — Umbrel community app store
+# Umbrel BTC Security Inspector
 
-This repository contains **Pubkey Auditor**, a local, watch-only Bitcoin address-reuse and public-key exposure checker for Umbrel.
+**Pubkey Auditor** is a proof-of-concept Umbrel app that finds reused Bitcoin addresses and exposed public keys using your own Mempool instance.
 
-- App package and full documentation: [`pubkey-auditor/`](pubkey-auditor/)
-- Requires: the Umbrel **Mempool** app
-- Privacy: no external services; descriptors/xpubs are never written to disk
-- Status: local development, version 0.1.0
+## Supported input
 
-## Local use
+- **Single-sig:** account xpub (ypub/zpub also supported)
+- **Multisig:** complete descriptor with every cosigner xpub
+- Single-sig descriptors and individual addresses are also supported
 
-See [pubkey-auditor/README.md](pubkey-auditor/README.md#run-locally-on-your-umbrel-no-github-required) for no-GitHub instructions.
+## Install
 
-## Publish later
-
-The repository is already structured as an Umbrel community app store:
+Install Mempool on your Umbrel, then add this repository as a community app store:
 
 ```text
-umbrel-app-store.yml       # store id: pubkey
-pubkey-auditor/
-  umbrel-app.yml          # app id: pubkey-auditor
-  docker-compose.yml
-  Dockerfile
-  app/                    # FastAPI backend + local web UI
-  tests/
-.github/workflows/         # multi-arch GHCR build
+https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR
 ```
 
-The package is configured for `ghcr.io/reya01/pubkey-auditor-umbrel`. Follow the publishing steps in the app README to build the image and add this repository as an Umbrel community app store.
+See [`pubkey-auditor/README.md`](pubkey-auditor/README.md) for technical details.
+
+This is a proof of concept. We are not open to pull requests; see [CONTRIBUTING.md](CONTRIBUTING.md).
