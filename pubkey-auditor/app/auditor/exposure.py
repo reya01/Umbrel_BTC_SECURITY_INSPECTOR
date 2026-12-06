@@ -295,15 +295,32 @@ def classify_spend(
         return True, txids, pubkeys, "script"
     if script_type == "p2tr":
         # Output-key visibility is handled separately, not presented as a new
-        # spend leak.  Only report extra script-path key exposure if found.
-        if pubkeys or any(e.xonly_pubkeys for _, e in spends):
-            for _, evidence in spends:
-                for pubkey in evidence.xonly_pubkeys:
-                    if pubkey not in pubkeys:
-                        pubkeys.append(pubkey)
-            return True, txids, pubkeys, "script"
+        # spend leak.  Only report extra script-path key exposure when the
+        # revealed key actually belongs to this descriptor.  A random 32-byte
+        # script push can be a valid x-only curve point without being a key.
+        derived_xonly = {
+            xonly
+            for pubkey in derived_pubkeys
+            if (xonly := _xonly_from_sec(pubkey))
+        }
+        matched_xonly: list[str] = []
+        for _, evidence in spends:
+            for pubkey in evidence.xonly_pubkeys:
+                if pubkey in derived_xonly and pubkey not in matched_xonly:
+                    matched_xonly.append(pubkey)
+        if matched_xonly:
+            return True, txids, matched_xonly, "script"
         return False, txids, [], "none"
     return bool(pubkeys), txids, pubkeys, "spend" if pubkeys else "none"
+
+
+def _xonly_from_sec(pubkey: str) -> str:
+    """Return the x-only form of a hex SEC public key, if it has one."""
+    if len(pubkey) == 66:
+        return pubkey[2:]
+    if len(pubkey) == 130:
+        return pubkey[2:66]
+    return ""
 
 
 def find_sibling_exposures(

@@ -21,9 +21,6 @@ MAINNET_XPUB = networks.NETWORKS["main"]["xpub"]
 TESTNET_VERSIONS = {
     networks.NETWORKS["test"][name] for name in ("xpub", "ypub", "zpub", "Ypub", "Zpub")
 }
-PRIVATE_PREFIXES = (
-    "xprv", "yprv", "zprv", "Yprv", "Zprv", "tprv", "uprv", "vprv", "Uprv", "Vprv",
-)
 EXTENDED_KEY_RE = re.compile(
     r"(?<![A-Za-z0-9])(?:xpub|ypub|zpub|Ypub|Zpub|tpub|upub|vpub|Upub|Vpub)[1-9A-HJ-NP-Za-km-z]+"
 )
@@ -162,10 +159,8 @@ def parse_watch_only(value: str, bare_type: str = "auto") -> list[KeyMaterial]:
     if len(value) > 20_000:
         raise InputError("That input is too large. A descriptor or xpub is normally under 1 KB.")
 
-    if (
-        PRIVATE_KEY_RE.search(value)
-        or any(p in value for p in PRIVATE_PREFIXES)
-        or re.fullmatch(r"[5KL][1-9A-HJ-NP-Za-km-z]{25,52}", value)
+    if PRIVATE_KEY_RE.search(value) or re.fullmatch(
+        r"[5KL][1-9A-HJ-NP-Za-km-z]{25,52}", value
     ):
         raise InputError(
             "Private key material detected. Never paste a seed phrase, xprv or WIF key into a website. "
