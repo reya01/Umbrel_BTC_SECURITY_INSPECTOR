@@ -6,7 +6,7 @@
 
 This is **not in the official Umbrel App Store**. It is a self-published community app store that you add by URL yourself — there is no central directory listing it. It has also **never been installed on real hardware**; it was built and verified on a workstation only.
 
-The repository and container image are public and CI is green. The least-proven step is the community store clone itself, so a [local folder install](pubkey-auditor/README.md#install-without-github-local-folder) is the fallback.
+The repository and container image are public and CI is green. The least-proven step is the community store clone itself, so Method B below (SSH) is the fallback.
 
 ## What it checks
 
@@ -24,17 +24,48 @@ Seed phrases, private keys and testnet input are rejected.
 
 Umbrel with the **Mempool** app installed, running and fully synced. Mainnet only.
 
-## Install
+## Install on your Umbrel
 
-1. Open the **App Store** and choose **⋮ → Community App Stores**.
-2. Add `https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR`.
-3. Install **Pubkey Auditor** from that store.
+Two ways. Method A puts it on your dashboard; Method B runs it over SSH if the store route fails.
 
-Only the Umbrel owner account can add stores. If the store will not add, use the local folder install instead.
+**Before either:** install **Mempool** from the App Store and let it finish syncing.
+
+### Method A — community app store
+
+1. Sign in as the owner account.
+2. **App Store → ⋮ → Community App Stores**.
+3. Paste `https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR` and click **Add**.
+4. **Open** the store, click **Pubkey Auditor**, then **Install**.
+
+It appears on your home screen. Open it there.
+
+### Method B — over SSH
+
+```bash
+ssh umbrel@umbrel.local
+curl -L -o repo.tar.gz https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR/archive/refs/heads/main.tar.gz
+tar xzf repo.tar.gz
+cd Umbrel_BTC_SECURITY_INSPECTOR-main/pubkey-auditor
+docker compose -f docker-compose.local.yml up --build -d
+```
+
+Check it started, then tunnel from your computer:
+
+```bash
+curl -sS http://127.0.0.1:4095/api/health   # expect {"status":"ok",...}
+```
+
+```bash
+ssh -L 4095:127.0.0.1:4095 umbrel@umbrel.local
+```
+
+Open <http://localhost:4095>.
+
+**Uninstall:** Method A via **App Store → Installed → Uninstall**. Method B with `docker compose -f docker-compose.local.yml down` in that folder, then delete it.
 
 ## Run
 
-Open **Pubkey Auditor** from the Umbrel home screen. Wait for the header to show a block height, which confirms the local Mempool API is reachable, then paste an xpub or descriptor.
+Open the app (home screen, or <http://localhost:4095> for Method B) and wait for the header to show a block height. That confirms the local Mempool API is reachable. Then paste an xpub or descriptor.
 
 The app reads only. It cannot sign or broadcast.
 

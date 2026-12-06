@@ -16,7 +16,7 @@ Be aware of exactly what state this is in.
 | **CI green** | Tests and the multi-architecture image build pass. |
 | **Untested path** | The repository uses Git's SHA-256 object format. The GitHub runner's Git handles it; an older umbrelOS build may not. |
 
-If the community store route fails, the [local folder install](#install-without-github-local-folder) avoids the store mechanism entirely.
+If the community store route fails, [Method B](#method-b--over-ssh) installs the same app without the store.
 
 ![Pubkey Auditor screenshot](gallery-1.webp)
 
@@ -55,66 +55,109 @@ Bare extended keys are treated as account-level: receive `/0/i` and change `/1/i
 
 ## Requirements
 
-- A working Umbrel with the **Mempool** app installed, running and **fully synced**
-- For the packaged app: umbrelOS with access to the owner account, and a Git new enough to clone SHA-256 repositories
-- For local Docker runs: Docker with Compose on the machine you run it on
+- A working Umbrel with the **Mempool** app installed, running and **fully synced** (on first run Mempool must finish its own initial sync, which can take hours)
+- The Umbrel owner account (for the app store route)
+- SSH access to the Umbrel (only for the SSH route below; `Settings → Advanced → Enable SSH`)
 
 The app never needs Bitcoin Core credentials, a wallet, or a signing device.
 
-## Install on your Umbrel (community app store)
+## Install on your Umbrel
 
-This is **not** in the official Umbrel App Store. You install it by adding this repository as a community app store, which umbrelOS supports for exactly this purpose.
+This is **not** in the official Umbrel App Store. There are two supported ways to install it. Method A puts it on your dashboard like any other app. Method B works over SSH if the store route does not.
 
-1. Open the **App Store** from the Umbrel dock.
-2. Click the **⋮** menu in the top-right and choose **Community App Stores**.
-3. Paste this URL and click **Add**:
+### Method A — community app store
+
+1. Sign in to your Umbrel as the owner account.
+2. Click **App Store** in the dock.
+3. Click the **⋮** menu in the top-right corner.
+4. Choose **Community App Stores**.
+5. Paste this URL into the field and click **Add**:
 
    ```text
    https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR
    ```
 
-4. Open the store and install **Pubkey Auditor**.
-5. Install **Mempool** as well if it is not already installed, and let it finish syncing.
+6. Click **Open** next to **Pubkey Tools**.
+7. Click **Pubkey Auditor**, then **Install**.
+8. If **Mempool** is not installed, install it from the main App Store and wait until it reports a synced chain tip.
 
-Only the Umbrel owner account can add stores and install apps. Umbrel pulls the public multi-architecture image from GitHub Container Registry.
+Pubkey Auditor now appears on your Umbrel home screen. Open it there.
 
-If adding the store fails, scroll to [The app will not install](#the-app-will-not-install) or use the local folder install below.
+### Method B — over SSH
 
-### Install without GitHub (local folder)
+Use this if the store adds but no app appears.
 
-Copy the `pubkey-auditor` folder to your Umbrel, then over SSH:
+1. SSH into the Umbrel:
+
+   ```bash
+   ssh umbrel@umbrel.local
+   ```
+
+2. Download and unpack the repository (this avoids Git entirely, so the repository's SHA-256 format cannot get in the way):
+
+   ```bash
+   curl -L -o repo.tar.gz https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR/archive/refs/heads/main.tar.gz
+   tar xzf repo.tar.gz
+   cd Umbrel_BTC_SECURITY_INSPECTOR-main/pubkey-auditor
+   ```
+
+3. Build and start it. This builds the image on the Umbrel and takes a few minutes:
+
+   ```bash
+   docker compose -f docker-compose.local.yml up --build -d
+   ```
+
+4. Confirm it is up:
+
+   ```bash
+   docker compose -f docker-compose.local.yml ps
+   curl -sS http://127.0.0.1:4095/api/health
+   ```
+
+   A healthy start prints `{"status":"ok","version":"0.1.0"}`.
+
+5. It listens on the Umbrel's loopback only. From your computer, forward the port:
+
+   ```bash
+   ssh -L 4095:127.0.0.1:4095 umbrel@umbrel.local
+   ```
+
+6. Open <http://localhost:4095>.
+
+Method B runs outside Umbrel's app proxy, so it has no Umbrel login in front of it. Keep it on loopback plus the SSH tunnel, or set `BIND_ADDRESS=0.0.0.0` only on a trusted network.
+
+### Uninstall
+
+Method A: **App Store → Installed → Pubkey Auditor → Uninstall**. Remove the store again from **⋮ → Community App Stores** if you want.
+
+Method B:
 
 ```bash
-cd pubkey-auditor
-docker compose -f docker-compose.local.yml up --build -d
+cd ~/Umbrel_BTC_SECURITY_INSPECTOR-main/pubkey-auditor
+docker compose -f docker-compose.local.yml down
+cd ~ && rm -rf ~/Umbrel_BTC_SECURITY_INSPECTOR-main ~/repo.tar.gz
 ```
-
-The local file listens only on the Umbrel's loopback interface. Forward the port from your computer:
-
-```bash
-ssh -L 4095:127.0.0.1:4095 umbrel@umbrel.local
-```
-
-Then open <http://localhost:4095>. To stop it, run `docker compose -f docker-compose.local.yml down`.
-
-This path bypasses Umbrel's app proxy and authentication, so use it only on a trusted LAN or over SSH. The packaged app uses Umbrel's normal authenticated proxy.
 
 ## Run it
 
-### From Umbrel
+Method A: open **Pubkey Auditor** from the Umbrel home screen.
 
-Open **Pubkey Auditor** from the Umbrel home screen. The header shows the local block height when the Mempool API answers, or **Local mempool unavailable** when it does not.
+Method B: keep the SSH tunnel open and use <http://localhost:4095>.
 
-### From your computer against your Umbrel
+Either way the header shows a block height once the Mempool API answers, or **Local mempool unavailable** if it does not. Wait for a block height before scanning.
+
+### Run from your computer instead
+
+If you prefer to run the app on your laptop and only reach the Umbrel for chain data:
 
 ```bash
 cd pubkey-auditor
 MEMPOOL_API_URL=http://umbrel.local:3006/api \
 MEMPOOL_WEB_URL=http://umbrel.local:3006 \
-docker compose -f docker-compose.local.yml up --build -d
+APP_PORT=4095 docker compose -f docker-compose.local.yml up --build -d
 ```
 
-Open <http://localhost:4095>. Replace `umbrel.local` with your Umbrel's LAN address if needed. The published port binds to `127.0.0.1` by default; set `BIND_ADDRESS=0.0.0.0` on a trusted network if you need remote access.
+Open <http://localhost:4095>. This needs Mempool's port reachable from your machine.
 
 ## Use it
 
@@ -160,7 +203,7 @@ This is the least-proven part of the project.
 - Only the owner account can add a community store.
 - Confirm the URL is exactly `https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR` — the repository root, not a subfolder and not a release page.
 - The repository and image are public; if you forked the store, make the fork and its GHCR package public too.
-- If the store adds but the app never appears, the store clone most likely failed. This repository uses Git's SHA-256 object format; an older umbrelOS build may not clone it. Update umbrelOS, or skip the store and use the local folder install above.
+- If the store adds but the app never appears, the store clone most likely failed. This repository uses Git's SHA-256 object format; an older umbrelOS build may not clone it. Use [Method B](#method-b--over-ssh) instead.
 
 ### The app opens but shows a stale page
 
