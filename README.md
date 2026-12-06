@@ -2,6 +2,12 @@
 
 **Pubkey Auditor** is a proof-of-concept Umbrel app that finds reused Bitcoin addresses and public keys that have already been revealed on-chain, using your own Mempool instance.
 
+## Status
+
+This is **not in the official Umbrel App Store**. It is a self-published community app store that you add by URL yourself — there is no central directory listing it. It has also **never been installed on real hardware**; it was built and verified on a workstation only.
+
+The repository and container image are public and CI is green. The least-proven step is the community store clone itself, so a [local folder install](pubkey-auditor/README.md#install-without-github-local-folder) is the fallback.
+
 ## What it checks
 
 Address reuse, public keys published by spending, exposed multisig scripts, the same key reused across addresses, and — optionally — visible Taproot output keys. Funded addresses that need action are listed separately from old addresses that should simply stay retired.
@@ -24,7 +30,7 @@ Umbrel with the **Mempool** app installed, running and fully synced. Mainnet onl
 2. Add `https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR`.
 3. Install **Pubkey Auditor** from that store.
 
-Only the Umbrel owner account can add stores.
+Only the Umbrel owner account can add stores. If the store will not add, use the local folder install instead.
 
 ## Run
 
@@ -38,7 +44,7 @@ The app reads only. It cannot sign or broadcast.
 | --- | --- |
 | “Local mempool unavailable” | Check Mempool is installed, running and synced, then reload |
 | Block height never appears | Open Mempool itself and confirm it reports a synced tip |
-| App will not install | Add the exact repository root URL as the owner account; confirm the GHCR package is public |
+| Store adds but app never appears | Likely a failed store clone; update umbrelOS or use the local folder install |
 | Stale page after an update | Hard reload with `Ctrl`/`Cmd` + `Shift` + `R` |
 | Scan appears stuck | Watch the counters; narrow the address type, or lower the gap limit |
 | “History could not be checked” | Rescan once Mempool finishes syncing |

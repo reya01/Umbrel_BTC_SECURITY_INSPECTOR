@@ -4,6 +4,20 @@ Find reused Bitcoin addresses and public keys that have already been revealed on
 
 > **Proof of concept.** Expect rough edges. Not open to pull requests; see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
+## Status
+
+Be aware of exactly what state this is in.
+
+| | |
+| --- | --- |
+| **Not in the official Umbrel App Store** | It is a self-published *community* app store you add by URL yourself. There is no central directory of community stores and nothing lists this one. |
+| **Never installed on real hardware** | Built and verified on a workstation only. No one has completed an install on an actual umbrelOS device. |
+| **Public** | Repository and container image are public and pull anonymously. |
+| **CI green** | Tests and the multi-architecture image build pass. |
+| **Untested path** | The repository uses Git's SHA-256 object format. The GitHub runner's Git handles it; an older umbrelOS build may not. |
+
+If the community store route fails, the [local folder install](#install-without-github-local-folder) avoids the store mechanism entirely.
+
 ![Pubkey Auditor screenshot](gallery-1.webp)
 
 ## What it checks
@@ -42,12 +56,14 @@ Bare extended keys are treated as account-level: receive `/0/i` and change `/1/i
 ## Requirements
 
 - A working Umbrel with the **Mempool** app installed, running and **fully synced**
-- For the packaged app: umbrelOS with access to the owner account
+- For the packaged app: umbrelOS with access to the owner account, and a Git new enough to clone SHA-256 repositories
 - For local Docker runs: Docker with Compose on the machine you run it on
 
 The app never needs Bitcoin Core credentials, a wallet, or a signing device.
 
 ## Install on your Umbrel (community app store)
+
+This is **not** in the official Umbrel App Store. You install it by adding this repository as a community app store, which umbrelOS supports for exactly this purpose.
 
 1. Open the **App Store** from the Umbrel dock.
 2. Click the **⋮** menu in the top-right and choose **Community App Stores**.
@@ -60,7 +76,9 @@ The app never needs Bitcoin Core credentials, a wallet, or a signing device.
 4. Open the store and install **Pubkey Auditor**.
 5. Install **Mempool** as well if it is not already installed, and let it finish syncing.
 
-Only the Umbrel owner account can add stores and install apps. Umbrel will pull the prebuilt multi-architecture image from GitHub Container Registry.
+Only the Umbrel owner account can add stores and install apps. Umbrel pulls the public multi-architecture image from GitHub Container Registry.
+
+If adding the store fails, scroll to [The app will not install](#the-app-will-not-install) or use the local folder install below.
 
 ### Install without GitHub (local folder)
 
@@ -137,10 +155,12 @@ The health check and the connection banner call the local API on load. If Umbrel
 
 ### The app will not install
 
+This is the least-proven part of the project.
+
 - Only the owner account can add a community store.
-- Confirm the URL is exactly the repository root, not a subfolder and not a release page.
-- The image is public; if you cloned or forked the store, confirm the GHCR package is public too.
-- Older umbrelOS builds may not clone this repository because it uses Git's SHA-256 object format. Update umbrelOS, or use the local-folder install above.
+- Confirm the URL is exactly `https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR` — the repository root, not a subfolder and not a release page.
+- The repository and image are public; if you forked the store, make the fork and its GHCR package public too.
+- If the store adds but the app never appears, the store clone most likely failed. This repository uses Git's SHA-256 object format; an older umbrelOS build may not clone it. Update umbrelOS, or skip the store and use the local folder install above.
 
 ### The app opens but shows a stale page
 
