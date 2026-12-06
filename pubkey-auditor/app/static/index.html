@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find reused Bitcoin addresses and public keys revealed on your own Umbrel.">
+  <title>Pubkey Auditor · Local Bitcoin privacy check</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f7931a'/%3E%3Cpath d='M32 10 14 18v13c0 12 8 21 18 25 10-4 18-13 18-25V18L32 10Z' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='m23 32 6 6 13-14' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Pubkey Auditor home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 2 4 5.5v5.8c0 5 3.4 8.8 8 10.7 4.6-1.9 8-5.7 8-10.7V5.5L12 2Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8.3 12 2.3 2.3 5.2-5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>Pubkey <strong>Auditor</strong></span>
+      </a>
+      <div id="connection-pill" class="connection-pill checking" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="connection-text">Checking local mempool…</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">LOCAL · WATCH-ONLY · NO TRACKING</div>
+        <h1>Find the addresses you should stop using.</h1>
+        <p class="hero-copy">Paste a descriptor or extended public key. This app derives your addresses locally, checks them against <strong>your own mempool</strong>, and explains exactly which coins to move.</p>
+      </section>
+
+      <section id="setup-card" class="card setup-card" aria-labelledby="setup-title">
+        <div class="card-heading">
+          <div>
+            <span class="step-label">STEP 1</span>
+            <h2 id="setup-title">Add watch-only wallet details</h2>
+          </div>
+          <span class="lock-label">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            Never leaves your Umbrel
+          </span>
+        </div>
+
+        <div class="safety-note">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3 2.8 19h18.4L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v4m0 3v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <div>
+            <strong>Use an xpub or descriptor, never your seed phrase.</strong>
+            <p>An xpub reveals your wallet's addresses and balances to anyone who has it. Only paste it into software you trust. This app keeps it in memory and never saves or transmits it.</p>
+          </div>
+        </div>
+
+        <form id="audit-form" autocomplete="off">
+          <label for="descriptor">Watch-only descriptor, xpub, or address</label>
+          <textarea id="descriptor" name="descriptor" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" required placeholder="wpkh([fingerprint/84'/0'/0']xpub…/0/*)&#10;&#10;or paste an xpub / ypub / zpub / address"></textarea>
+          <div class="field-help">A descriptor is best because it records the address type. A bare xpub can be checked against common types. A single address can be checked on its own.</div>
+
+          <details class="advanced">
+            <summary>Scan options <span>Defaults work for most wallets</span></summary>
+            <div class="options-grid">
+              <label>Bare xpub address type
+                <select id="bare-type" name="bare_type">
+                  <option value="auto">Auto: common types</option>
+                  <option value="wpkh">Native SegWit (BIP84)</option>
+                  <option value="sh-wpkh">Nested SegWit (BIP49)</option>
+                  <option value="pkh">Legacy (BIP44)</option>
+                  <option value="tr">Taproot (BIP86)</option>
+                </select>
+              </label>
+              <label>Gap limit
+                <input id="gap-limit" name="gap_limit" type="number" min="1" max="100" value="20">
+                <small>Stop after this many unused addresses in a row.</small>
+              </label>
+              <label>Maximum index per branch
+                <input id="max-index" name="max_index" type="number" min="20" max="10000" value="1000">
+                <small>Raise this for a very heavily used wallet.</small>
+              </label>
+              <label class="checkbox-label">
+                <input id="include-change" name="include_change" type="checkbox" checked>
+                <span>Scan change addresses for bare xpubs</span>
+              </label>
+              <label class="checkbox-label strict-label">
+                <input id="strict-key-hiding" name="strict_key_hiding" type="checkbox">
+                <span>Strict key-hiding mode: treat Taproot output keys as exposed (advanced)</span>
+              </label>
+            </div>
+          </details>
+
+          <div id="form-error" class="error-banner" role="alert" hidden></div>
+          <button id="scan-button" class="primary-button" type="submit">
+            <span>Check my addresses</span>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+      </section>
+
+      <section id="progress-card" class="card progress-card" aria-live="polite" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <div>\n          <span class="step-label">SCANNING LOCALLY</span>
+          <h2 id="progress-title">Deriving addresses…</h2>
+          <p id="progress-detail">Your xpub is being used only inside this app.</p>
+          <div class="progress-stats">
+            <span><strong id="checked-count">0</strong> addresses checked</span>
+            <span><strong id="used-count">0</strong> previously used</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" hidden>
+        <div id="result-banner" class="result-banner"></div>
+
+        <div class="summary-grid" aria-label="Audit summary">
+          <div class="summary-tile"><span id="summary-scanned" class="summary-number">0</span><span>addresses checked</span></div>
+          <div class="summary-tile"><span id="summary-reused" class="summary-number">0</span><span>reused addresses</span></div>
+          <div class="summary-tile"><span id="summary-exposed" class="summary-number">0</span><span>public keys revealed</span></div>
+          <div class="summary-tile"><span id="summary-balance" class="summary-number">0</span><span>BTC needs attention</span></div>
+        </div>
+
+        <div id="warnings" class="warnings"></div>
+
+        <section class="card results-card" aria-labelledby="actions-title">
+          <div class="results-heading">
+            <div>
+              <span class="step-label">STEP 2</span>
+              <h2 id="actions-title">Addresses with funds to move</h2>
+            </div>
+            <button id="new-scan" class="secondary-button" type="button">New scan</button>
+          </div>
+          <p class="section-intro">Start at the top. A revealed public key is not the same as a stolen private key, but coins sent to an address after its key is public lose the protection of the address hash. Moving cannot erase old history; it protects these coins at a fresh key going forward.</p>
+          <div id="action-list" class="finding-list"></div>
+        </section>
+
+        <section id="history-section" class="card results-card" hidden>
+          <div class="results-heading">
+            <div>
+              <span class="step-label">HISTORY</span>
+              <h2>Old findings — no balance to move</h2>
+            </div>
+          </div>
+          <p class="section-intro">These addresses should stay retired. There are no coins to move right now.</p>
+          <div id="history-list" class="finding-list compact"></div>
+        </section>
+
+        <section class="card guide-card" aria-labelledby="guide-title">
+          <span class="step-label">STEP 3</span>
+          <h2 id="guide-title">How to move safely</h2>
+          <ol class="safe-steps">
+            <li><strong>Use your wallet's Receive button.</strong> Create a fresh address that has never appeared on-chain. Do not copy an address from this report.</li>
+            <li><strong>Move the full balance.</strong> If your wallet has coin control, select only the coins listed above. Use a different fresh address for each unrelated move.</li>
+            <li><strong>Wait, verify, then rescan.</strong> Let the transaction confirm and run this audit again. Update anyone who might send to an old address.</li>
+          </ol>
+          <div class="explainer-grid">
+            <article>
+              <h3>What is a public key?</h3>
+              <p>Most Bitcoin addresses are a short fingerprint of a public key. Spending normally reveals that key. That is expected once — but an address should then be retired.</p>
+            </article>
+            <article>
+              <h3>What this scan cannot know</h3>
+              <p>It cannot tell whether you shared your xpub. If someone else has it, they can see your wallet history. Move to a new wallet/seed if that happened.</p>
+            </article>
+            <article>
+              <h3>Why the gap limit matters</h3>
+              <p>Wallets create addresses in sequence. The scan stops after 20 unused addresses, the usual gap limit. Restore a wallet with a larger historical gap, then rescan if needed.</p>
+            </article>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer>
+      <p>Pubkey Auditor 0.1.0 · Runs on your Umbrel · No analytics · No external requests</p>
+      <p>This tool provides information, not financial advice. Test with a small amount if you are unsure.</p>
+    </footer>
+  </div>
+
+  <template id="finding-template">
+    <article class="finding">
+      <div class="finding-top">
+        <div class="finding-badges"></div>
+        <span class="finding-balance"></span>
+      </div>
+      <h3 class="finding-title"></h3>
+      <p class="finding-detail"></p>
+      <div class="address-box"><code></code><button class="copy-button" type="button">Copy</button></div>
+      <dl class="finding-meta"></dl>
+      <details class="technical">
+        <summary>Technical details and moving instructions</summary>
+        <div class="technical-content"></div>
+      </details>
+    </article>
+  </template>
+</body>
+</html>

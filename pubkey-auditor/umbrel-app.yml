@@ -1,0 +1,41 @@
+manifestVersion: 1
+id: pubkey-auditor
+category: bitcoin
+name: Pubkey Auditor
+version: "0.1.0"
+tagline: Find reused addresses and exposed public keys
+description: >-
+  A private, watch-only check for Bitcoin address reuse and public-key exposure.
+  Paste an xpub or output descriptor and Pubkey Auditor derives your addresses
+  locally, checks them through your own Mempool app, and identifies addresses
+  whose public keys have been revealed by spending.
+
+
+  See which funded addresses should be moved, why they need attention, and
+  clear step-by-step instructions for moving them safely. Historical findings
+  are separated from coins that need action. Taproot output-key visibility is
+  explained without treating it as a spend leak.
+
+
+  No seed phrases, no private keys, no accounts, no analytics and no external
+  services. Descriptors are held in memory only and are never written to disk.
+  All blockchain lookups go to the Mempool app on your Umbrel.
+releaseNotes: >-
+  First local release. Supports descriptors, bare xpub/ypub/zpub, receive and
+  change scans, address-reuse detection, spend-revealed public keys, sibling
+  key reuse, UTXO details, and beginner-friendly move instructions.
+developer: reya01
+website: https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR
+repo: https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR
+support: https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR/issues
+dependencies:
+  - mempool
+port: 4095
+icon: https://raw.githubusercontent.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR/main/pubkey-auditor/icon.png
+gallery:
+  - https://raw.githubusercontent.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR/main/pubkey-auditor/gallery-1.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: reya01
+submission: https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR

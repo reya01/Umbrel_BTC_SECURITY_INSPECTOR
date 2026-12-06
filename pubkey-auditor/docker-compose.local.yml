@@ -1,0 +1,18 @@
+# Local development only. This runs the app on your computer and points it at
+# a mempool API that you control. It does not install anything on your Umbrel.
+services:
+  web:
+    image: pubkey-auditor:0.1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      # Local-only by default. Set BIND_ADDRESS=0.0.0.0 only on a trusted LAN/VPN.
+      - "${BIND_ADDRESS:-127.0.0.1}:4095:3000"
+    environment:
+      PORT: "3000"
+      MEMPOOL_API_URL: "${MEMPOOL_API_URL:-http://host.docker.internal:3006/api}"
+      MEMPOOL_WEB_URL: "${MEMPOOL_WEB_URL:-http://umbrel.local:3006}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

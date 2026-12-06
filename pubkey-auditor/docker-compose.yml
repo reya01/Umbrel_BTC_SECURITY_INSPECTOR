@@ -1,0 +1,26 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: pubkey-auditor_web_1
+      APP_PORT: 3000
+
+  web:
+    # The included workflow publishes this exact image to GitHub Container
+    # Registry when changes are pushed to this repository.
+    image: ghcr.io/reya01/pubkey-auditor-umbrel:0.1.0
+    user: "1000:1000"
+    init: true
+    restart: on-failure
+    stop_grace_period: 30s
+    environment:
+      PORT: "3000"
+      MEMPOOL_API_URL: "http://${APP_MEMPOOL_IP}:${APP_MEMPOOL_PORT}/api"
+      MEMPOOL_WEB_URL: "http://umbrel.local:${APP_MEMPOOL_PORT}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
