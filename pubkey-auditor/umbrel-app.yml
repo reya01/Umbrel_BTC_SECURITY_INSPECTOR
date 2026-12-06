@@ -5,10 +5,14 @@ name: Pubkey Auditor
 version: "0.1.0"
 tagline: Find reused addresses and exposed public keys
 description: >-
+  Requires the Mempool app, installed and fully synced. Mainnet only.
+
+
   A private, watch-only check for Bitcoin address reuse and public-key exposure.
-  Paste an xpub or output descriptor and Pubkey Auditor derives your addresses
-  locally, checks them through your own Mempool app, and identifies addresses
-  whose public keys have been revealed by spending.
+  Paste a single-sig xpub, a multisig descriptor, or one address and Pubkey
+  Auditor derives the addresses locally, checks them through your own Mempool
+  app, and identifies addresses whose public keys have already been revealed by
+  spending.
 
 
   See which funded addresses should be moved, why they need attention, and
@@ -18,12 +22,14 @@ description: >-
 
 
   No seed phrases, no private keys, no accounts, no analytics and no external
-  services. Descriptors are held in memory only and are never written to disk.
-  All blockchain lookups go to the Mempool app on your Umbrel.
+  services. Watch-only input is held in memory only and is never written to
+  disk. All blockchain lookups go to the Mempool app on your Umbrel. The app
+  cannot sign or broadcast.
 releaseNotes: >-
-  First local release. Supports descriptors, bare xpub/ypub/zpub, receive and
-  change scans, address-reuse detection, spend-revealed public keys, sibling
-  key reuse, UTXO details, and beginner-friendly move instructions.
+  First release. Supports single-sig xpub/ypub/zpub, descriptors, multisig,
+  one-off address checks, receive and change scans, address-reuse detection,
+  spend-revealed public keys, sibling key reuse, UTXO details, and
+  beginner-friendly move instructions.
 developer: reya01
 website: https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR
 repo: https://github.com/reya01/Umbrel_BTC_SECURITY_INSPECTOR

@@ -7,8 +7,9 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      # Local-only by default. Set BIND_ADDRESS=0.0.0.0 only on a trusted LAN/VPN.
-      - "${BIND_ADDRESS:-127.0.0.1}:4095:3000"
+      # Loopback only by default. BIND_ADDRESS=0.0.0.0 exposes it on the LAN.
+      # APP_PORT changes the host port if 4095 is taken.
+      - "${BIND_ADDRESS:-127.0.0.1}:${APP_PORT:-4095}:3000"
     environment:
       PORT: "3000"
       MEMPOOL_API_URL: "${MEMPOOL_API_URL:-http://host.docker.internal:3006/api}"
